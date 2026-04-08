@@ -1,0 +1,506 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Catscader</title>
+  <style>
+    body {
+      margin: 0;
+      padding: 0;
+      font-family: "Lucida Console", "Courier New", monospace;
+      background: white;
+      height: 100vh;
+      display: flex;
+    }
+    .calc-container {
+      max-width: 1000px;
+      margin: 0 auto;
+      background: linear-gradient(135deg, white 0%, blue 100%);
+      padding: 35px;
+      border-radius: 20px;
+    }
+    #calc-display {
+      width: 100%;
+      height: 50px;
+      background: #eee;
+      text-align: right;
+      margin-bottom: 10px;
+      font-size: 20px;
+      padding: 10px;
+      box-sizing: border-box;
+      border: none;
+      border-radius: 5px;
+    }
+    .calc-buttons {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 10px;
+    }
+    .calc-buttons button {
+      padding: 15px;
+      font-size: 16px;
+      border: none;
+      border-radius: 5px;
+      cursor: pointer;
+      background: #555;
+      color: white;
+    }
+    .calc-buttons button:hover { background: linear-gradient(135deg, white 0%, blue 100%); }
+    .calc-buttons .op-btn { background: red; }
+    .calc-buttons .eq-btn { background: orange; grid-column: span 2; }
+    .calc-buttons .clear-btn { background: yellow; }
+
+    .news-controls {
+      margin-bottom: 15px;
+      text-align: center;
+    }
+    .news-frame {
+      width: 10000%;
+      height: 10000%;
+      border: 2px solid #ccc;
+      transition: 0.3s;
+    }
+    .view-1-page { width: 70%; margin: 0 auto; }
+    .view-2-page { width: 95%; display: flex; }
+    .view-multi { width: 100%; height: 700px; }
+
+    .navbar {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      background: #333;
+      color: #fff;
+      display: flex;
+      justify-content: right;
+      padding: 12px 0;
+      z-index: 1000;
+    }
+    .navbar a {
+      color: #fff;
+      text-decoration: none;
+      margin: 0 20px;
+      font-weight: bold;
+      cursor: pointer;
+    }
+    .navbar a:hover {
+      color: powderblue;
+    }
+
+    .sidebar {
+      position: fixed;
+      top: 50px;
+      left: 0;
+      width: 200px;
+      height: calc(100% - 50px);
+      background: black;
+      padding-top: 20px;
+    }
+    .sidebar a {
+      display: block;
+      color: white;
+      padding: 12px 20px;
+      text-decoration: none;
+      font-weight: bold;
+      cursor: pointer;
+    }
+    .sidebar a:hover {
+      color: #F5F5DC;
+    }
+
+    .container {
+      background: #fff;
+      padding: 40px;
+      border-radius: 12px;
+      box-shadow: 0 8px 20px rgba(0,0,0,0.2);
+      width: 1000px;
+      max-height: 1000vh;
+      overflow-y:  auto;
+      margin:  auto;
+      margin-top: 80px;
+      margin-left: 220px;
+
+      display: none;
+    }
+
+    .container.active {
+      display: flex;
+    }
+
+    .container h2 {
+      text-align: center;
+      margin-bottom: 20px;
+      color: white;
+    }
+
+    .form-group {
+      margin-bottom: 15px;
+    }
+    .form-group label {
+      display: block;
+      margin-bottom: 6px;
+      font-weight: bold;
+      color: #555;
+    }
+    .form-group input, 
+    .form-group textarea, 
+    .form-group select {
+      width: 100%;
+      padding: 10px;
+      border: 1px solid blue;
+      border-radius: 6px;
+      font-size: 14px;
+    }
+    .form-group input[type="radio"] {
+      width: auto;
+      margin-right: 8px;
+    }
+    .btn {
+      width: 100%;
+      padding: 12px;
+      background: #74ebd5;
+      border: none;
+      border-radius: 9px;
+      font-size: 14px;
+      font-weight: bold;
+      color: blue;
+      cursor: pointer;
+    }
+    .btn:hover {
+      background: powderblue;
+    }
+
+    img {
+      max-width: 100%;
+      border-radius: 8px;
+      margin: 10px 0;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 15px;
+    }
+    table, th, td {
+      border: 1px solid blue;
+    }
+    th, td {
+      padding: 15px;
+      text-align: center;
+    }
+h2 {
+  color: #333; 
+  font-family: Arial, sans-serif; 
+  font-size: 24px;
+  font-weight: bold;
+  margin-top: 1em; 
+  margin-bottom: 0.5em;
+  border-bottom: 2px solid #333; 
+  padding-bottom: 0.2em;
+}
+  </style>
+</head>
+<body>
+  <div class="navbar">
+    <a onclick="showSection('home')">Home</a>
+    <a href="https://www.vitap.ac.in/">About</a>
+    <a href="https://www.vitap.ac.in/allschools/SCOPE/undergraduate/cse">Courses</a>
+    <a onclick="showSection('newspaper')">Newspaper Viewer</a>
+    <a href="https://www.vitap.ac.in/contact-us/">Contact</a>
+    <a onclick="showSection('home')">Home</a>
+  </div>
+
+  <div class="sidebar">
+    <a onclick="showSection('dashboard')">Dashboard</a>
+    <a onclick="showSection('profile')">Profile</a>
+    <a onclick="showSection('registration')">Registration</a>
+    <a onclick="showSection('calculator')">Scientific Calculator</a>
+    <a onclick="showSection('tax')">Income Tax Calculator</a>
+    <a onclick="showSection('settings')">Settings</a>
+    <a onclick="showSection('logout')">Logout</a>
+  </div>
+
+  <div id="home" class="container active">
+    <h2>HELLO There!!!</h2>
+    <!-- Updated logo path -->
+    <img src="C:\Users\23bce9856\Desktop\Screenshot 2026-01-21 161551.png" alt="VIT-AP Logo">
+    <p style="text-align:center; font-size:18px;">Register for the knowledge and innovation.</p>
+  </div>
+
+  <div id="dashboard" class="container">
+    <h2>Dashboard</h2>
+    <p>Quick overview of your portal:</p>
+    <ul>
+      <li><strong>Upcoming Event:</strong> Tech Fest 2026 - Jan 20</li>
+      <li><strong>Latest Announcement:</strong> Mid-semester exams start Feb 5</li>
+      <li><strong>Credits Completed:</strong> 60/120</li>
+    </ul>
+  </div>
+
+  <div id="profile" class="container">
+    <h2>User Profile</h2>
+    <table>
+      <tr><th>Name</th><td>Catscader</td></tr>
+      <tr><th>Email</th><td>catscades@gmail.com</td></tr>
+      <tr><th>Department</th><td>Premium</td></tr>
+      <tr><th>Course</th><td>Techie phase</td></tr>
+      <tr><th>City</th><td>Congo</td></tr>
+    </table>
+  </div>
+
+
+<div id="tax" class="container">
+<h2>Income & Tax Calculator</h2>
+
+<div style="background:powderblue;color:white;border-radius:10px">
+<div style="background:#b30000;padding:12px;text-align:center;font-weight:bold">
+TAXER – YOUR TAX SAVER
+</div>
+
+<div style="padding:20px">
+<div class="form-group">
+<label>Assessment Year</label>
+<select>
+<option>2024-25</option>
+<option>2023-24</option>
+</select>
+</div>
+
+<div class="form-group">
+<label>Net Taxable Income (₹)</label>
+<input type="number" id="income">
+</div>
+
+<button class="btn" onclick="calculateTax()">Calculate</button>
+</div>
+
+<div style="background:powderblue;color:black;padding:20px">
+<table>
+<tr><th>Income Tax</th><td id="taxAmount">₹0</td></tr>
+<tr><th>Surcharge</th><td id="surcharge">₹0</td></tr>
+<tr><th>Health & Edu (4%)</th><td id="cess">₹0</td></tr>
+<tr><th><b>Total Tax</b></th><td id="totalTax"><b>₹0</b></td></tr>
+</table>
+</div>
+</div>
+</div>
+
+
+
+  <div id="registration" class="container">
+    <h2>Student Registration Form</h2>
+    <form action="login.html" method="post">
+      <div class="form-group">
+        <label for="name">Full Name</label>
+        <input type="text" id="name" name="name" required>
+      </div>
+      <div class="form-group">
+        <label for="email">Email Address</label>
+        <input type="email" id="email" name="email" required>
+      </div>
+      <div class="form-group">
+        <label for="number">Phone Number</label>
+        <input type="tel" id="number" name="number" required>
+      </div>
+      <div class="form-group">
+        <label for="dob">Date of Birth</label>
+        <input type="date" id="dob" name="dob" required>
+      </div>
+      <div class="form-group">
+        <label for="address">Address</label>
+        <textarea id="address" name="address" rows="3"></textarea>
+      </div>
+      <div class="form-group">
+        <label for="rollno">Roll Number</label>
+        <input type="text" id="rollno" name="rollno" required>
+      </div>
+      <div class="form-group">
+        <label for="fathername">Father's Name</label>
+        <input type="text" id="fathername" name="fathername" required>
+      </div>
+      <div class="form-group">
+        <label>Gender</label>
+        <div style="display:flex; gap:20px;">
+          <label>
+            <input type="radio" name="gender" value="Male" required>
+            Male
+          </label>
+          <label>
+            <input type="radio" name="gender" value="Female">
+            Female
+          </label>
+          <label>
+            <input type="radio" name="gender" value="Others">
+            Others
+          </label>
+        </div>
+      </div>
+      <div class="form-group">
+        <label for="department">Department</label>
+        <select id="department" name="department" required>
+          <option value="">Select Department</option>
+          <option value="CSE">Computer Science</option>
+          <option value="ECE">Electronics</option>
+          <option value="ME">Mechanical</option>
+          <option value="CE">Civil</option>
+          <option value="EE">Electrical</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label for="course">Course</label>
+        <select id="course" name="course" required>
+          <option value="">Select Course</option>
+          <option value="B.Tech">B.Tech</option>
+          <option value="M.Tech">M.Tech</option>
+          <option value="MBA">MBA</option>
+          <option value="PhD">PhD</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label for="city">City</label>
+        <input type="text" id="city" name="city" placeholder="Enter your city" required>
+      </div>
+      <div class="form-group">
+        <label for="password">Password</label>
+        <input type="password" id="password" name="password" required>
+      </div>
+      <div class="form-group">
+        <label for="confirmpassword">Confirm Password</label>
+        <input type="password" id="confirmpassword" name="confirmpassword" required>
+      </div>
+      <button type="submit" class="btn">Register</button>
+    </form>
+  </div>
+
+
+  <div id="calculator" class="container">
+    <h2>Scientific Calculator</h2>
+    <div class="calc-container">
+      <input type="text" id="calc-display" disabled>
+      <div class="calc-buttons">
+        <button class="clear-btn" onclick="clearCalc()">C</button>
+        <button onclick="calcInput('(')">(</button>
+        <button onclick="calcInput(')')">)</button>
+        <button class="op-btn" onclick="calcInput('/')">/</button>
+        
+        <button onclick="calcInput('7')">7</button>
+        <button onclick="calcInput('8')">8</button>
+        <button onclick="calcInput('9')">9</button>
+        <button class="op-btn" onclick="calcInput('*')">×</button>
+        
+        <button onclick="calcInput('4')">4</button>
+        <button onclick="calcInput('5')">5</button>
+        <button onclick="calcInput('6')">6</button>
+        <button class="op-btn" onclick="calcInput('-')">-</button>
+        
+        <button onclick="calcInput('1')">1</button>
+        <button onclick="calcInput('2')">2</button>
+        <button onclick="calcInput('3')">3</button>
+        <button class="op-btn" onclick="calcInput('+')">+</button>
+        
+        <button onclick="calcInput('0')">0</button>
+        <button onclick="calcInput('.')">.</button>
+        <button class="op-btn" onclick="mathFunc('sin')">sin</button>
+        <button class="op-btn" onclick="mathFunc('cos')">cos</button>
+        
+        <button class="op-btn" onclick="mathFunc('sqrt')">√</button>
+        <button class="op-btn" onclick="mathFunc('log')">log</button>
+        <button class="eq-btn" onclick="calculateResult()">=</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="newspaper" class="container">
+    <h2>Newspaper Viewer</h2>
+    <div class="news-controls">
+        <button onclick="changeView('view-1-page')">1 Page View</button>
+        <button onclick="changeView('view-2-page')">2 Page View</button>
+        <button onclick="changeView('view-multi')">Multi Page View</button>
+    </div>
+    <div id="news-wrapper">
+        <iframe id="news-frame" class="news-frame" src="C:\Users\23bce9856\Desktop\Screenshot 2026-01-21 164221.png"></iframe>
+    </div>
+  </div>
+
+  <div id="settings" class="container">
+    <h2>Settings</h2>
+    <p>Update your details below:</p>
+    <form>
+      <div class="form-group">
+        <label for="updateName">Name</label>
+        <input type="text" id="updateName" name="updateName" value="nihar">
+      </div>
+      <div class="form-group">
+        <label for="updateEmail">Email</label>
+        <input type="email" id="updateEmail" name="updateEmail" value="john.doe@example.com">
+      </div>
+      <div class="form-group">
+        <label for="updateCity">City</label>
+        <input type="text" id="updateCity" name="updateCity" value="Amaravati">
+      </div>
+      <button type="submit" class="btn">Save Changes</button>
+    </form>
+  </div>
+
+  <div id="logout" class="container">
+    <h2>Logout</h2>
+    <p>You have been successfully logged out.</p>
+    <p><a href="#" onclick="showSection('home')">Return to Home</a></p>
+  </div>
+
+ <script>
+    function showSection(sectionId) {
+      const sections = document.querySelectorAll('.container');
+      sections.forEach(sec => sec.classList.remove('active'));
+      document.getElementById(sectionId).classList.add('active');
+    }
+
+    let display = document.getElementById('calc-display');
+    function calcInput(val) { display.value += val; }
+    function clearCalc() { display.value = ''; }
+    function calculateResult() {
+      try {
+        display.value = eval(display.value);
+      } catch (e) {
+        display.value = "Error";
+      }
+    }
+    function mathFunc(type) {
+        let val = parseFloat(display.value);
+        if(isNaN(val)) return;
+        if(type === 'sin') display.value = Math.sin(val).toFixed(4);
+        if(type === 'cos') display.value = Math.cos(val).toFixed(4);
+        if(type === 'sqrt') display.value = Math.sqrt(val).toFixed(4);
+        if(type === 'log') display.value = Math.log10(val).toFixed(4);
+    }
+
+    function changeView(viewClass) {
+      const frame = document.getElementById('news-frame');
+      frame.className = 'news-frame ' + viewClass;
+    }
+   function calculateTax(){
+  let income=Number(document.getElementById("income").value);
+  let tax=0;
+
+  if(income<=250000) tax=0;
+  else if(income<=500000) tax=(income-250000)*0.05;
+  else if(income<=1000000)
+    tax=12500+(income-500000)*0.2;
+  else
+    tax=112500+(income-1000000)*0.3;
+
+  let cess=tax*0.04;
+  let total=tax+cess;
+
+  document.getElementById("taxAmount").innerText="₹"+tax.toFixed(2);
+  document.getElementById("surcharge").innerText="₹0";
+  document.getElementById("cess").innerText="₹"+cess.toFixed(2);
+  document.getElementById("totalTax").innerText="₹"+total.toFixed(2);
+}
+
+  </script>
+</body>
+</html>
+
+
+
